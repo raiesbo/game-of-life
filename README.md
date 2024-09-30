@@ -2,16 +2,16 @@
 
 Personal implementation of the famous game in Go.
 
-### Game rules:
+## Game Rules:
 
-- Any live cell in contact with fewer than 2 alive cells dies by underpopulation.
-- Any live cell in contact by two or three alive cells lives on to the next generation.
-- Any live cell in contact with more than 3 alive cells dies by overpopulation.
-- Any dead cell surrounded by exactly 3 alive cells lives by reproduction.
+- Any alive cell with fewer than 2 neighboring live cells dies due to underpopulation.
+- Any alive cell with 2 or 3 neighboring live cells survives to the next generation.
+- Any alive cell with more than 3 neighboring live cells dies due to overpopulation.
+- Any dead cell with exactly 3 neighboring live cells becomes alive by reproduction.
 
-### Quick start:
+## Quick Start:
+Follow these steps to get the project running on your computer:
 
-Quick give to start the project and enjoy the game in your own computer:
-1. Have golang installed locally
-2. Run `go install`
-3. Start `go run .`
+1. Ensure you have Golang installed locally.
+2. Run `go install` to set up the project.
+3. Start the game with `go run .`.
