@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"testing"
 )
 
@@ -21,8 +20,6 @@ func Test_Game(t *testing.T) {
 	g.SetAlive(0, 1)
 	g.SetAlive(1, 0)
 
-	fmt.Println(g)
-
 	isPositionAliv := g.CheckIsAlive(1, 1)
 	if !isPositionAliv {
 		t.Fatalf("Error: cell [%v][%v] should be alive, but it is not", 1, 1)
@@ -34,5 +31,4 @@ func Test_Game(t *testing.T) {
 	}
 
 	g.NextGeneration()
-	fmt.Println(g)
 }
