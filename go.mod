@@ -2,7 +2,10 @@ module github.com/raiesbo/game-of-life
 
 go 1.23.1
 
-require fyne.io/fyne/v2 v2.5.1
+require (
+	fyne.io/fyne/v2 v2.5.1
+	github.com/raiesbo/servertools v0.0.11
+)
 
 require (
 	fyne.io/systray v1.11.0 // indirect

@@ -1,5 +1,25 @@
 package main
 
+import (
+	"log"
+	"net/http"
+
+	"github.com/raiesbo/servertools"
+)
+
+type application struct {
+	servertools.Tools
+}
+
 func main() {
-	// ...
+	app := application{
+		Tools: servertools.Tools{
+			TmplsDir:    "../../templates/html/pages",
+			BaseTmplDir: "../../templates/html/layout.tmpl",
+		},
+	}
+
+	if err := http.ListenAndServe(":4040", app.getRoutes()); err != nil {
+		log.Fatal(err)
+	}
 }
