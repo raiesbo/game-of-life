@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // Set grid-template-columns based on array size
-  gridContainer.style.gridTemplateColumns = `repeat(${booleanGrid[0].length}, 30px)`;
+  gridContainer.style.gridTemplateColumns = `repeat(${booleanGrid[0].length}, 25px)`;
 
   // Initial grid rendering
   renderGrid();
