@@ -1,0 +1,82 @@
+/* Apple-inspired design: minimalistic, clean, soft borders, and subtle colors */
+body,
+html {
+    height: 100%;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Helvetica, Arial, sans-serif;
+    background-color: #f5f5f7;
+}
+
+.container {
+    width: auto;
+    text-align: center;
+}
+
+.grid-container {
+    display: grid;
+    gap: 2px;
+    margin-bottom: 20px;
+    border: 1px solid #d1d1d6; /* Subtle grid border */
+    padding: 10px;
+    background-color: white;
+    border-radius: 12px; /* Rounded edges for Apple-like design */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Soft shadow for floating effect */
+}
+
+.grid-item {
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    transition:
+        background-color 0.3s ease,
+        border 0.3s ease; /* Smooth transitions */
+    border: 1px solid #d1d1d6; /* Subtle border between cells */
+    border-radius: 4px;
+}
+
+.grid-item.black {
+    background-color: #000000;
+}
+
+.grid-item.white {
+    background-color: #ffffff;
+}
+
+.button-container {
+    margin-top: 10px;
+}
+
+button {
+    padding: 10px 24px;
+    margin: 0 5px;
+    border: none;
+    border-radius: 8px;
+    background-color: #007aff; /* Apple blue */
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Light shadow */
+}
+
+button:hover {
+    background-color: #005bb5; /* Darker shade on hover */
+}
+
+button:focus {
+    outline: none;
+}
+
+button:active {
+    background-color: #004a99; /* Even darker shade when pressed */
+}
+
+button:disabled {
+    background-color: #c7c7cc; /* Greyed out for disabled state */
+    cursor: not-allowed;
+}
