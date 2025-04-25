@@ -37,7 +37,17 @@ func (g *Game) SetNotAlive(i int, j int) {
 	g.Population--
 }
 
-func (g *Game) CheckIsAlive(i int, j int) bool {
+func (g *Game) ToggleCell(i int, j int) {
+	if g.Board[i][j] {
+		g.Board[i][j] = false
+		g.Population--
+	} else {
+		g.Board[i][j] = true
+		g.Population++
+	}
+}
+
+func (g *Game) checkIsAlive(i int, j int) bool {
 	count := 0
 
 	if i > 0 {
@@ -90,11 +100,7 @@ func (g *Game) CheckIsAlive(i int, j int) bool {
 
 	isCurrentAlive := g.Board[i][j]
 
-	if !isCurrentAlive && count == 3 || isCurrentAlive && (count == 2 || count == 3) {
-		return true
-	} else {
-		return false
-	}
+	return !isCurrentAlive && count == 3 || isCurrentAlive && (count == 2 || count == 3)
 }
 
 func (g *Game) NextGeneration() {
@@ -107,7 +113,7 @@ func (g *Game) NextGeneration() {
 
 	for row := range g.Board {
 		for column := range g.Board[row] {
-			if isAlive := g.CheckIsAlive(row, column); isAlive {
+			if isAlive := g.checkIsAlive(row, column); isAlive {
 				newGen[row][column] = true
 				newPopulation++
 			}
@@ -131,4 +137,16 @@ func (g *Game) Start() {
 
 func (g *Game) Stop() {
 	g.active = false
+}
+
+func (g *Game) Reset() {
+	board := make([][]bool, g.numRows)
+
+	for row := range board {
+		board[row] = make([]bool, g.numColumns)
+	}
+
+	g.Board = board
+	g.Generations = 0
+	g.Population = 0
 }

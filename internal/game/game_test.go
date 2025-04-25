@@ -20,12 +20,12 @@ func Test_Game(t *testing.T) {
 	g.SetAlive(0, 1)
 	g.SetAlive(1, 0)
 
-	isPositionAliv := g.CheckIsAlive(1, 1)
+	isPositionAliv := g.checkIsAlive(1, 1)
 	if !isPositionAliv {
 		t.Fatalf("Error: cell [%v][%v] should be alive, but it is not", 1, 1)
 	}
 
-	isPositionAlive2 := g.CheckIsAlive(4, 5)
+	isPositionAlive2 := g.checkIsAlive(4, 5)
 	if isPositionAlive2 {
 		t.Fatalf("Error: cell [%v][%v] should be dead, but it is not", 4, 5)
 	}
