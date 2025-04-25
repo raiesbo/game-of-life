@@ -13,19 +13,24 @@ func (app *application) home(w http.ResponseWriter, r *http.Request) {
 	fp := path.Join("templates", "static", "index.html")
 	tmpl, err := template.ParseFiles(fp)
 	if err != nil {
-		// ...
+		log.Println("Home page err: ", err)
 		return
 	}
 
 	tmpl.Execute(w, nil)
-
-	// template.ParseFS(fs.ReadDirFile{"/home.html"})
-	// app.RenderTmpl(w, r, "home.tmpl", http.StatusOK, nil)
 }
 
 type Message struct {
-	Type  string
-	Board [][]bool
+	Type       string   `json:"type"`
+	Board      [][]bool `json:"board"`
+	Population int      `json:"population"`
+	Generation int      `json:"generation"`
+}
+
+type Response struct {
+	Type string `json:"type"`
+	X    int    `json:"x"`
+	Y    int    `json:"y"`
 }
 
 var upgrader = websocket.Upgrader{}
@@ -38,16 +43,50 @@ func (app *application) websocket(w http.ResponseWriter, r *http.Request) {
 	}
 	defer c.Close()
 
-	c.WriteJSON(Message{Type: "init", Board: app.game.Board})
+	c.WriteJSON(Message{
+		Type:       "init",
+		Board:      app.game.Board,
+		Population: app.game.Population,
+		Generation: app.game.Generations,
+	})
+
+	var res Response
 
 	for {
-		mt, message, err := c.ReadMessage()
+		err := c.ReadJSON(&res)
 		if err != nil {
 			log.Print("read err: ", err)
 			break
 		}
 
-		log.Println(mt, message, err)
-	}
+		if res.Type == "next" {
+			app.game.NextGeneration()
+			c.WriteJSON(Message{
+				Type:       "next",
+				Board:      app.game.Board,
+				Population: app.game.Population,
+				Generation: app.game.Generations,
+			})
+		}
 
+		if res.Type == "update" {
+			app.game.ToggleCell(res.X, res.Y)
+			c.WriteJSON(Message{
+				Type:       "update",
+				Board:      app.game.Board,
+				Population: app.game.Population,
+				Generation: app.game.Generations,
+			})
+		}
+
+		if res.Type == "reset" {
+			app.game.Reset()
+			c.WriteJSON(Message{
+				Type:       "update",
+				Board:      app.game.Board,
+				Population: app.game.Population,
+				Generation: app.game.Generations,
+			})
+		}
+	}
 }

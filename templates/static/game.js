@@ -1,14 +1,17 @@
 const ws = new WebSocket("/ws");
 
-const cellWidth = 25;
 const startBtn = document.querySelector("#start-btn");
 const resetBtn = document.querySelector("#reset-btn");
-const counterNumber = document.querySelector("#counter-number");
+const genNumber = document.querySelector("#gen-number");
+const popNumber = document.querySelector("#pop-number");
 const canvas = document.querySelector("canvas");
 
-let isGameOn = false;
+const cellWidth = 25;
 
+let isGameOn = false;
 let board = [];
+let population = 0;
+let generation = 0;
 
 let boardHeight = 0;
 let boardWidth = 0;
@@ -46,29 +49,46 @@ canvas.addEventListener("click", (e) => {
   const i = Math.ceil(x / cellWidth) - 1;
   const j = Math.ceil(y / cellWidth) - 1;
 
-  board[j][i] = !board[j][i];
-
-  drawBoard(board);
+  ws.send(JSON.stringify({ type: "update", x: j, y: i }));
 });
 
 ws.addEventListener("message", (message) => {
-  const { Type, Board } = JSON.parse(message.data);
+  const {
+    type,
+    board: newBoard,
+    population: newPop,
+    generation: newGen,
+  } = JSON.parse(message.data);
 
-  console.log({ message, data: message.data });
+  population = newPop;
+  generation = newGen;
+  board = newBoard;
 
-  if (Type === "init") {
-    board = Board;
-
+  if (type === "init") {
     boardHeight = board.length * cellWidth;
     boardWidth = board.at(0).length * cellWidth;
 
     canvas.height = boardHeight;
     canvas.width = boardWidth;
 
-    console.log({ board, Board });
-    drawBoard(Board);
+    drawBoard(board);
+  } else if (type === "next" || type === "update") {
+    drawBoard(board);
   }
+
+  popNumber.innerHTML = population;
+  genNumber.innerHTML = generation;
 });
+
+const start = async () => {
+  while (isGameOn && population) {
+    ws.send(JSON.stringify({ type: "next" }));
+    await new Promise((r) => setTimeout(r, 300));
+  }
+
+  isGameOn = false;
+  startBtn.innerHTML = "Start";
+};
 
 startBtn.addEventListener("click", () => {
   if (isGameOn) {
@@ -77,5 +97,12 @@ startBtn.addEventListener("click", () => {
   } else {
     isGameOn = true;
     startBtn.innerHTML = "Stop";
+    start();
   }
+});
+
+resetBtn.addEventListener("click", () => {
+  isGameOn = false;
+  startBtn.innerHTML = "Start";
+  ws.send(JSON.stringify({ type: "reset" }));
 });
