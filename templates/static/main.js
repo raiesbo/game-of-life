@@ -1,12 +1,12 @@
+console.log("is loaded main");
+
 document.addEventListener("DOMContentLoaded", function () {
   const gridContainer = document.querySelector(".grid-container");
 
-  // Example multidimensional array (change this to your data)
   let booleanGrid = Array.from({ length: 20 }, () =>
     Array.from({ length: 30 }, () => Math.random() > 0.5),
   ); // 10x10 grid
 
-  // Function to render the grid
   function renderGrid() {
     gridContainer.innerHTML = ""; // Clear previous grid
     booleanGrid.forEach((row, rowIndex) => {
