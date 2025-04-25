@@ -4,6 +4,7 @@ go 1.23.1
 
 require (
 	fyne.io/fyne/v2 v2.5.1
+	github.com/gorilla/websocket v1.5.3
 	github.com/raiesbo/servertools v0.0.11
 )
 
