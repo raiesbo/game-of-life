@@ -1,7 +1,5 @@
-const ws = new WebSocket("/ws");
+let ws = new WebSocket("/ws");
 
-const startBtn = document.querySelector("#start-btn");
-const resetBtn = document.querySelector("#reset-btn");
 const genNumber = document.querySelector("#gen-number");
 const popNumber = document.querySelector("#pop-number");
 const canvas = document.querySelector("canvas");
@@ -70,39 +68,30 @@ ws.addEventListener("message", (message) => {
 
     canvas.height = boardHeight;
     canvas.width = boardWidth;
-
-    drawBoard(board);
-  } else if (type === "next" || type === "update") {
-    drawBoard(board);
   }
 
+  drawBoard(board);
   popNumber.innerHTML = population;
   genNumber.innerHTML = generation;
 });
 
-const start = async () => {
-  while (isGameOn && population) {
-    ws.send(JSON.stringify({ type: "next" }));
-    await new Promise((r) => setTimeout(r, 300));
-  }
-
-  isGameOn = false;
-  startBtn.innerHTML = "Start";
-};
-
+const startBtn = document.querySelector("#start-btn");
 startBtn.addEventListener("click", () => {
   if (isGameOn) {
     isGameOn = false;
     startBtn.innerHTML = "Start";
+    ws.send(JSON.stringify({ type: "stop" }));
   } else {
     isGameOn = true;
     startBtn.innerHTML = "Stop";
-    start();
+    ws.send(JSON.stringify({ type: "start" }));
   }
 });
 
-resetBtn.addEventListener("click", () => {
-  isGameOn = false;
-  startBtn.innerHTML = "Start";
-  ws.send(JSON.stringify({ type: "reset" }));
-});
+document
+  .querySelector("#reset-btn")
+  .addEventListener("click", () => ws.send(JSON.stringify({ type: "reset" })));
+
+document
+  .querySelector("#next-btn")
+  .addEventListener("click", () => ws.send(JSON.stringify({ type: "next" })));
