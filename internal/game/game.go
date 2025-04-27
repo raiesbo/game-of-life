@@ -3,6 +3,7 @@ package game
 import "time"
 
 type Game struct {
+	OgBoard     [][]bool
 	Board       [][]bool
 	Generations int
 	Population  int
@@ -125,13 +126,14 @@ func (g *Game) NextGeneration() {
 	g.Generations++
 }
 
-func (g *Game) Start() {
+func (g *Game) Start(callback func()) {
 	g.active = true
+	g.OgBoard = g.Board
 
-	// It needs to be a goroutine to make it non-blocking
-	for g.active {
+	for g.active && g.Population > 0 {
 		g.NextGeneration()
-		time.Sleep(5 * time.Second)
+		callback()
+		time.Sleep(1 * time.Second)
 	}
 }
 
@@ -140,6 +142,12 @@ func (g *Game) Stop() {
 }
 
 func (g *Game) Reset() {
+	g.Board = g.OgBoard
+	g.Generations = 0
+	g.Population = 0
+}
+
+func (g *Game) Clear() {
 	board := make([][]bool, g.numRows)
 
 	for row := range board {
@@ -147,6 +155,7 @@ func (g *Game) Reset() {
 	}
 
 	g.Board = board
+	g.OgBoard = board
 	g.Generations = 0
 	g.Population = 0
 }
