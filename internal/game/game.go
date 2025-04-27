@@ -1,6 +1,8 @@
 package game
 
-import "time"
+import (
+	"time"
+)
 
 type Game struct {
 	OgBoard     [][]bool
@@ -20,6 +22,7 @@ func NewGame(numRows int, numColumns int) *Game {
 	}
 
 	return &Game{
+		OgBoard:     board,
 		Board:       board,
 		Generations: 0,
 		Population:  0,
@@ -51,49 +54,58 @@ func (g *Game) ToggleCell(i int, j int) {
 func (g *Game) checkIsAlive(i int, j int) bool {
 	count := 0
 
+	// Row above.
 	if i > 0 {
 		if j > 0 {
-			if val := g.Board[i-1][j-1]; val {
+			// Top left corner.
+			if alive := g.Board[i-1][j-1]; alive {
 				count++
 			}
 		}
 
-		if val := g.Board[i-1][j]; val {
+		// Top cell.
+		if alive := g.Board[i-1][j]; alive {
 			count++
 		}
 
+		// Top right cell.
 		if j < g.numColumns-1 {
-			if val := g.Board[i-1][j+1]; val {
+			if alive := g.Board[i-1][j+1]; alive {
 				count++
 			}
 		}
 	}
 
 	if j > 0 {
-		if val := g.Board[i][j-1]; val {
+		// Left cell.
+		if alive := g.Board[i][j-1]; alive {
 			count++
 		}
 	}
 
 	if j < g.numColumns-1 {
-		if val := g.Board[i][j+1]; val {
+		// Right cell.
+		if alive := g.Board[i][j+1]; alive {
 			count++
 		}
 	}
 
-	if i > g.numRows-1 {
+	if i < g.numRows-1 {
 		if j > 0 {
-			if val := g.Board[i+1][j-1]; val {
+			// Bottom left corner cell.
+			if alive := g.Board[i+1][j-1]; alive {
 				count++
 			}
 		}
 
-		if val := g.Board[i+1][j]; val {
+		// Bottom cell.
+		if alive := g.Board[i+1][j]; alive {
 			count++
 		}
 
 		if j < g.numColumns-1 {
-			if val := g.Board[i+1][j+1]; val {
+			// Bottom right corner cell.
+			if alive := g.Board[i+1][j+1]; alive {
 				count++
 			}
 		}
@@ -101,7 +113,7 @@ func (g *Game) checkIsAlive(i int, j int) bool {
 
 	isCurrentAlive := g.Board[i][j]
 
-	return !isCurrentAlive && count == 3 || isCurrentAlive && (count == 2 || count == 3)
+	return count == 3 || isCurrentAlive && count == 2
 }
 
 func (g *Game) NextGeneration() {

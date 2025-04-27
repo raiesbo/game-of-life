@@ -1,5 +1,6 @@
 let ws = new WebSocket("/ws");
 
+const startBtn = document.querySelector("#start-btn");
 const genNumber = document.querySelector("#gen-number");
 const popNumber = document.querySelector("#pop-number");
 const canvas = document.querySelector("canvas");
@@ -68,6 +69,9 @@ ws.addEventListener("message", (message) => {
 
     canvas.height = boardHeight;
     canvas.width = boardWidth;
+  } else if (type === "stop") {
+    isGameOn = false;
+    startBtn.innerHTML = "Start";
   }
 
   drawBoard(board);
@@ -75,16 +79,15 @@ ws.addEventListener("message", (message) => {
   genNumber.innerHTML = generation;
 });
 
-const startBtn = document.querySelector("#start-btn");
 startBtn.addEventListener("click", () => {
   if (isGameOn) {
+    ws.send(JSON.stringify({ type: "stop" }));
     isGameOn = false;
     startBtn.innerHTML = "Start";
-    ws.send(JSON.stringify({ type: "stop" }));
   } else {
+    ws.send(JSON.stringify({ type: "start" }));
     isGameOn = true;
     startBtn.innerHTML = "Stop";
-    ws.send(JSON.stringify({ type: "start" }));
   }
 });
 

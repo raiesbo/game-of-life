@@ -38,17 +38,25 @@ var upgrader = websocket.Upgrader{}
 func (app *application) websocket(w http.ResponseWriter, r *http.Request) {
 	c, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
-		log.Print("update err: ", err)
+		log.Print("upgrade err: ", err)
 		return
 	}
 	defer c.Close()
 
-	c.WriteJSON(Message{
-		Type:       "init",
-		Board:      app.game.Board,
-		Population: app.game.Population,
-		Generation: app.game.Generations,
-	})
+	sendMessage := func(messageType string) {
+		err := c.WriteJSON(Message{
+			Type:       messageType,
+			Board:      app.game.Board,
+			Population: app.game.Population,
+			Generation: app.game.Generations,
+		})
+		if err != nil {
+			log.Print("write err: ", err)
+			return
+		}
+	}
+
+	sendMessage("init")
 
 	var res Response
 
@@ -61,57 +69,37 @@ func (app *application) websocket(w http.ResponseWriter, r *http.Request) {
 
 		if res.Type == "reset" {
 			app.game.Reset()
-			c.WriteJSON(Message{
-				Type:       "reset",
-				Board:      app.game.Board,
-				Population: app.game.Population,
-				Generation: app.game.Generations,
-			})
+			sendMessage("reset")
 		}
 
 		if res.Type == "start" {
 			go app.game.Start(func() {
-				c.WriteJSON(Message{
-					Type:       "next",
-					Board:      app.game.Board,
-					Population: app.game.Population,
-					Generation: app.game.Generations,
-				})
+				if app.game.Population > 0 {
+					sendMessage("next")
+				} else {
+					sendMessage("stop")
+				}
 			})
 		}
 
 		if res.Type == "stop" {
 			app.game.Stop()
+			sendMessage("stop")
 		}
 
 		if res.Type == "next" {
 			app.game.NextGeneration()
-			c.WriteJSON(Message{
-				Type:       "next",
-				Board:      app.game.Board,
-				Population: app.game.Population,
-				Generation: app.game.Generations,
-			})
+			sendMessage("next")
 		}
 
 		if res.Type == "update" {
 			app.game.ToggleCell(res.X, res.Y)
-			c.WriteJSON(Message{
-				Type:       "update",
-				Board:      app.game.Board,
-				Population: app.game.Population,
-				Generation: app.game.Generations,
-			})
+			sendMessage("update")
 		}
 
 		if res.Type == "reset" {
 			app.game.Reset()
-			c.WriteJSON(Message{
-				Type:       "reset",
-				Board:      app.game.Board,
-				Population: app.game.Population,
-				Generation: app.game.Generations,
-			})
+			sendMessage("reset")
 		}
 	}
 }
