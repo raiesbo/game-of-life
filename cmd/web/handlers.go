@@ -59,6 +59,31 @@ func (app *application) websocket(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 
+		if res.Type == "reset" {
+			app.game.Reset()
+			c.WriteJSON(Message{
+				Type:       "reset",
+				Board:      app.game.Board,
+				Population: app.game.Population,
+				Generation: app.game.Generations,
+			})
+		}
+
+		if res.Type == "start" {
+			go app.game.Start(func() {
+				c.WriteJSON(Message{
+					Type:       "next",
+					Board:      app.game.Board,
+					Population: app.game.Population,
+					Generation: app.game.Generations,
+				})
+			})
+		}
+
+		if res.Type == "stop" {
+			app.game.Stop()
+		}
+
 		if res.Type == "next" {
 			app.game.NextGeneration()
 			c.WriteJSON(Message{
@@ -82,7 +107,7 @@ func (app *application) websocket(w http.ResponseWriter, r *http.Request) {
 		if res.Type == "reset" {
 			app.game.Reset()
 			c.WriteJSON(Message{
-				Type:       "update",
+				Type:       "reset",
 				Board:      app.game.Board,
 				Population: app.game.Population,
 				Generation: app.game.Generations,

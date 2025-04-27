@@ -1,6 +1,6 @@
 module github.com/raiesbo/game-of-life
 
-go 1.23.1
+go 1.24
 
 require (
 	fyne.io/fyne/v2 v2.5.1
