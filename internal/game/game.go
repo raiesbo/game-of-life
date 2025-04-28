@@ -145,7 +145,7 @@ func (g *Game) Start(callback func()) {
 	for g.active && g.Population > 0 {
 		g.NextGeneration()
 		callback()
-		time.Sleep(1 * time.Second)
+		time.Sleep(500 * time.Millisecond)
 	}
 }
 

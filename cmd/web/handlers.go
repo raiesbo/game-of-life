@@ -7,6 +7,7 @@ import (
 	"text/template"
 
 	"github.com/gorilla/websocket"
+	"github.com/raiesbo/game-of-life/internal/game"
 )
 
 func (app *application) home(w http.ResponseWriter, r *http.Request) {
@@ -28,9 +29,11 @@ type Message struct {
 }
 
 type Response struct {
-	Type string `json:"type"`
-	X    int    `json:"x"`
-	Y    int    `json:"y"`
+	Type       string `json:"type"`
+	NumColumns int    `json:"numColumns"`
+	NumRows    int    `json:"numRows"`
+	X          int    `json:"x"`
+	Y          int    `json:"y"`
 }
 
 var upgrader = websocket.Upgrader{}
@@ -56,8 +59,6 @@ func (app *application) websocket(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	sendMessage("init")
-
 	var res Response
 
 	for {
@@ -65,6 +66,11 @@ func (app *application) websocket(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			log.Print("read err: ", err)
 			break
+		}
+
+		if res.Type == "init" {
+			app.game = game.NewGame(res.NumRows, res.NumColumns)
+			sendMessage("init")
 		}
 
 		if res.Type == "reset" {

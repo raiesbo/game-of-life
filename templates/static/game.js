@@ -3,9 +3,8 @@ let ws = new WebSocket("/ws");
 const startBtn = document.querySelector("#start-btn");
 const genNumber = document.querySelector("#gen-number");
 const popNumber = document.querySelector("#pop-number");
+const canvasContainer = document.querySelector("#canvas-container");
 const canvas = document.querySelector("canvas");
-
-const cellWidth = 25;
 
 let isGameOn = false;
 let board = [];
@@ -15,9 +14,29 @@ let generation = 0;
 let boardHeight = 0;
 let boardWidth = 0;
 
-const c = canvas.getContext("2d");
+const { width, height } = canvasContainer.getBoundingClientRect();
+
+let numColumns = Math.floor(width / 20);
+const cellWidth = width / numColumns;
+const numRows = Math.floor(height / cellWidth);
+
+ws.onopen = () => {
+  // Send the initial values to created the board when opening the connection.
+  ws.send(JSON.stringify({ type: "init", numColumns, numRows }));
+};
+
+onresize = () => {
+  // Update canvas when resizing the viewport.
+  const { width, height } = canvasContainer.getBoundingClientRect();
+  let numColumns = Math.floor(width / 20);
+  const cellWidth = width / numColumns;
+  const numRows = Math.floor(height / cellWidth);
+
+  ws.send(JSON.stringify({ type: "init", numColumns, numRows }));
+};
 
 const drawBoard = (board) => {
+  const c = canvas.getContext("2d");
   c.clearRect(0, 0, canvas.width, canvas.height);
 
   for (let i = 0; i < board.length; i++) {
@@ -30,8 +49,8 @@ const drawBoard = (board) => {
       if (board[i][j]) {
         c.fillRect(j * cellWidth, i * cellWidth, cellWidth, cellWidth);
       } else {
-        c.lineWidth = 0.3;
-        c.strokeStyle = "#999999";
+        c.lineWidth = 0.2;
+        c.strokeStyle = "#AAA";
         c.strokeRect(x, y, w, h);
       }
     }
@@ -69,7 +88,7 @@ ws.addEventListener("message", (message) => {
 
     canvas.height = boardHeight;
     canvas.width = boardWidth;
-  } else if (type === "stop") {
+  } else if (type === "stop" || type === "reset") {
     isGameOn = false;
     startBtn.innerHTML = "Start";
   }
