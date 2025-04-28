@@ -18,6 +18,8 @@ described below and an initial state, the grid evolves autonomously, simulating 
 
 Follow these steps to run the project on your computer:
 
-1. Ensure you have Golang installed locally.
+1. Ensure you have [Go](https://go.dev/) installed locally.
 2. Run `go install` to set up the project.
-3. Start the game with `go run .`.
+3. Start the game:
+  - Web version: `go run cmd/web/*go` and visit `http://localhost:4040/`.
+  - More to come...
