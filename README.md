@@ -21,8 +21,8 @@ Follow these steps to run the project on your computer:
 1. Ensure you have [Go](https://go.dev/) installed locally.
 2. Run `go install` to set up the project.
 3. Start the game:
-    - **Web application**: Run `go run cmd/web/*.go` and visit [http://localhost:4040/](http://localhost:4040/).
-    - **Desktop application**: ...
+    - **Web app**: Run `go run cmd/web/*.go` and visit [http://localhost:4040/](http://localhost:4040/).
+    - **Desktop app**: ...
 
 ## Details
 
@@ -32,9 +32,13 @@ The project is divided into two separate applications: a web application and a d
 
 The web application is a web page that runs the fundamental JavaScript code required to interact with the Go web server. When the client connects, the connection is upgraded to a WebSocket. From that point on, all interactions between the user and the game logic on the server happen through message exchanges.
 
-<video src="./resources/web-gameplay.mov" width="320" height="240" controls></video>
+![Gameplay Demo](./resources/web-gameplay.gif)
 
-#### Technologies Used
+### Desktop Version
+
+TBD
+
+## Technologies Used
 
 - **Go**
   - Core game package
