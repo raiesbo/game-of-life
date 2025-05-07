@@ -42,6 +42,5 @@ func (c *Cell) Draw(screen *ebiten.Image) {
 }
 
 func (c *Cell) Update() error {
-
 	return nil
 }

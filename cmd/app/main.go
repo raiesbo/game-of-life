@@ -16,26 +16,27 @@ const (
 )
 
 type Application struct {
-	game *game.Game
+	game  *game.Game
+	cells []*Cell
 }
 
 func (app *Application) Update() error {
-	return nil
-}
-
-func (app *Application) Draw(screen *ebiten.Image) {
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
 		x, y := ebiten.CursorPosition()
-		log.Println(x, y, "Button Just pressed")
 		i := int(math.Ceil(float64(y / CELL_SIDE)))
 		j := int(math.Ceil(float64(x / CELL_SIDE)))
 		app.game.Board[i][j] = !app.game.Board[i][j]
 	}
 
+	return nil
+}
+
+func (app *Application) Draw(screen *ebiten.Image) {
 	for i, row := range app.game.Board {
 		for j, isAlive := range row {
 			cell := NewCell(j*CELL_SIDE, i*CELL_SIDE, isAlive)
 			cell.Draw(screen)
+			app.cells = append(app.cells, cell)
 		}
 	}
 }
@@ -49,7 +50,8 @@ func main() {
 	ebiten.SetWindowTitle("Game of Life")
 
 	app := &Application{
-		game: game.NewGame(SCREEN_H/CELL_SIDE, SCREEN_W/CELL_SIDE),
+		cells: []*Cell{},
+		game:  game.NewGame(SCREEN_H/CELL_SIDE, SCREEN_W/CELL_SIDE),
 	}
 
 	if err := ebiten.RunGame(app); err != nil {
