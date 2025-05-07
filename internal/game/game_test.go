@@ -16,9 +16,9 @@ func Test_Game(t *testing.T) {
 	}
 
 	// Start with the game
-	g.SetAlive(0, 0)
-	g.SetAlive(0, 1)
-	g.SetAlive(1, 0)
+	g.ToggleCell(0, 0)
+	g.ToggleCell(0, 1)
+	g.ToggleCell(1, 0)
 
 	isPositionAliv := g.checkIsAlive(1, 1)
 	if !isPositionAliv {
