@@ -3,72 +3,160 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+        <meta name="color-scheme" content="light dark" />
         <title>Game of Life - RAIESBO</title>
         <link rel="icon" href="/static/images/favicon.ico" />
-        <link rel="stylesheet" href="/static/styles/global.css" />
-        <link rel="stylesheet" href="/static/styles/home.css" />
         <link rel="stylesheet" href="/static/styles/fonts.css" />
+        <link rel="stylesheet" href="/static/styles/app.css" />
+        <script>
+            // Apply the saved theme before first paint to avoid a flash.
+            try {
+                const theme = localStorage.getItem("gol-theme");
+                if (theme) document.documentElement.dataset.theme = theme;
+            } catch {}
+        </script>
     </head>
     <body>
-        <header>
-            <h1>Conway's Game of Life</h1>
-        </header>
-        <main>
-            <div class="counters">
-                <p class="counter">
-                    Generation: <span id="gen-number">0</span>
-                </p>
-                <p class="counter">
-                    Population: <span id="pop-number">0</span>
-                </p>
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+            <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z" fill="currentColor"/></symbol>
+            <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.2" fill="currentColor"/><rect x="14" y="4" width="4" height="16" rx="1.2" fill="currentColor"/></symbol>
+            <symbol id="i-step" viewBox="0 0 24 24"><path d="M5 5.5v13a1 1 0 0 0 1.55.83l9.5-6.5a1 1 0 0 0 0-1.66l-9.5-6.5A1 1 0 0 0 5 5.5Z" fill="currentColor"/><rect x="17" y="5" width="2.5" height="14" rx="1" fill="currentColor"/></symbol>
+            <symbol id="i-reset" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></g></symbol>
+            <symbol id="i-clear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></g></symbol>
+            <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+            <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
+            <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+            <symbol id="i-github" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol>
+        </svg>
+
+        <header class="topbar">
+            <div class="brand">
+                <svg class="brand-mark" viewBox="0 0 3 3" aria-hidden="true">
+                    <rect x="1" y="0" width="1" height="1" rx="0.2" />
+                    <rect x="2" y="1" width="1" height="1" rx="0.2" />
+                    <rect x="0" y="2" width="1" height="1" rx="0.2" />
+                    <rect x="1" y="2" width="1" height="1" rx="0.2" />
+                    <rect x="2" y="2" width="1" height="1" rx="0.2" />
+                </svg>
+                <div>
+                    <h1>Game of Life</h1>
+                    <p class="brand-sub">Conway's cellular automaton</p>
+                </div>
             </div>
-            <div id="canvas-container">
-                <canvas></canvas>
-            </div>
-            <div class="actions-container">
-                <button id="start-btn">Start</button>
-                <button id="reset-btn">Reset</button>
-                <button id="next-btn">Next</button>
-            </div>
-        </main>
-        <footer>
-            <div class="footer-container">
-                <a href="https://github.com/raiesbo/game-of-life">
-                    <svg
-                        data-testid="geist-icon"
-                        height="16"
-                        stroke-linejoin="round"
-                        viewBox="0 0 16 16"
-                        width="16"
-                        style="color: currentcolor"
-                    >
-                        <g clip-path="url(#clip0_872_3147)">
-                            <path
-                                fill-rule="evenodd"
-                                clip-rule="evenodd"
-                                d="M8 0C3.58 0 0 3.57879 0 7.99729C0 11.5361 2.29 14.5251 5.47 15.5847C5.87 15.6547 6.02 15.4148 6.02 15.2049C6.02 15.0149 6.01 14.3851 6.01 13.7154C4 14.0852 3.48 13.2255 3.32 12.7757C3.23 12.5458 2.84 11.836 2.5 11.6461C2.22 11.4961 1.82 11.1262 2.49 11.1162C3.12 11.1062 3.57 11.696 3.72 11.936C4.44 13.1455 5.59 12.8057 6.05 12.5957C6.12 12.0759 6.33 11.726 6.56 11.5261C4.78 11.3262 2.92 10.6364 2.92 7.57743C2.92 6.70773 3.23 5.98797 3.74 5.42816C3.66 5.22823 3.38 4.40851 3.82 3.30888C3.82 3.30888 4.49 3.09895 6.02 4.1286C6.66 3.94866 7.34 3.85869 8.02 3.85869C8.7 3.85869 9.38 3.94866 10.02 4.1286C11.55 3.08895 12.22 3.30888 12.22 3.30888C12.66 4.40851 12.38 5.22823 12.3 5.42816C12.81 5.98797 13.12 6.69773 13.12 7.57743C13.12 10.6464 11.25 11.3262 9.47 11.5261C9.76 11.776 10.01 12.2558 10.01 13.0056C10.01 14.0752 10 14.9349 10 15.2049C10 15.4148 10.15 15.6647 10.55 15.5847C12.1381 15.0488 13.5182 14.0284 14.4958 12.6673C15.4735 11.3062 15.9996 9.67293 16 7.99729C16 3.57879 12.42 0 8 0Z"
-                                fill="currentColor"
-                            ></path>
-                        </g>
-                        <defs>
-                            <clipPath id="clip0_872_3147">
-                                <rect
-                                    width="16"
-                                    height="16"
-                                    fill="white"
-                                ></rect>
-                            </clipPath>
-                        </defs>
-                    </svg>
+            <div class="topbar-actions">
+                <span id="conn-status" class="status" data-state="connecting">
+                    <span class="status-dot"></span>
+                    <span class="status-label">Connecting…</span>
+                </span>
+                <button id="theme-btn" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle theme">
+                    <svg class="icon icon-sun"><use href="#i-sun" /></svg>
+                    <svg class="icon icon-moon"><use href="#i-moon" /></svg>
+                </button>
+                <a class="icon-btn" href="https://github.com/raiesbo/game-of-life" aria-label="Source code on GitHub" title="Source code">
+                    <svg class="icon"><use href="#i-github" /></svg>
                 </a>
-                <p class="footer-description">
-                    Developed by
-                    <a href="https://github.com/raiesbo">RAIESBO</a> based on
-                    John Horton Conway's popular Game of Life.
-                </p>
             </div>
-        </footer>
+        </header>
+
+        <main class="layout">
+            <section class="stage" aria-label="Game board">
+                <div id="canvas-container">
+                    <canvas id="board" aria-label="Game of Life board. Click or drag to draw cells."></canvas>
+                    <div id="empty-hint" class="empty-hint">
+                        <strong>Draw some life</strong>
+                        <span>Click or drag on the grid, pick a pattern, or press <kbd>G</kbd> for a random board.</span>
+                    </div>
+                    <div id="pattern-hint" class="pattern-hint" hidden>
+                        Placing <strong id="pattern-hint-name"></strong> — click to stamp, <kbd>Esc</kbd> to cancel
+                    </div>
+                </div>
+            </section>
+
+            <aside class="panel">
+                <section class="card stats">
+                    <div class="stat">
+                        <span class="stat-label">Generation</span>
+                        <span id="gen-number" class="stat-value">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Population</span>
+                        <span id="pop-number" class="stat-value">0</span>
+                    </div>
+                    <canvas id="sparkline" class="sparkline" aria-hidden="true"></canvas>
+                </section>
+
+                <section class="card controls" aria-label="Controls">
+                    <div class="control-row">
+                        <button id="start-btn" class="btn btn-primary" type="button" title="Play / pause (Space)">
+                            <svg class="icon icon-play"><use href="#i-play" /></svg>
+                            <svg class="icon icon-pause"><use href="#i-pause" /></svg>
+                            <span class="start-label">Play</span>
+                        </button>
+                        <button id="next-btn" class="btn" type="button" title="Next generation (N)">
+                            <svg class="icon"><use href="#i-step" /></svg>
+                            Step
+                        </button>
+                    </div>
+                    <div class="control-row three">
+                        <button id="reset-btn" class="btn btn-ghost" type="button" title="Back to generation 0 (R)">
+                            <svg class="icon"><use href="#i-reset" /></svg>
+                            Reset
+                        </button>
+                        <button id="clear-btn" class="btn btn-ghost" type="button" title="Clear the board (C)">
+                            <svg class="icon"><use href="#i-clear" /></svg>
+                            Clear
+                        </button>
+                        <button id="random-btn" class="btn btn-ghost" type="button" title="Random board (G)">
+                            <svg class="icon"><use href="#i-dice" /></svg>
+                            Random
+                        </button>
+                    </div>
+                    <label class="speed">
+                        <span class="speed-head">
+                            <span>Speed</span>
+                            <output id="speed-value" for="speed">5 gen/s</output>
+                        </span>
+                        <input id="speed" type="range" min="1" max="30" step="1" value="5" />
+                    </label>
+                </section>
+
+                <section class="card">
+                    <h2 class="card-title">Patterns</h2>
+                    <div id="patterns" class="patterns"></div>
+                </section>
+
+                <details class="card collapsible">
+                    <summary class="card-title">Rules</summary>
+                    <ul class="rules">
+                        <li><span class="rule-tag die">Dies</span> a live cell with fewer than 2 live neighbours.</li>
+                        <li><span class="rule-tag live">Lives</span> a live cell with 2 or 3 live neighbours.</li>
+                        <li><span class="rule-tag die">Dies</span> a live cell with more than 3 live neighbours.</li>
+                        <li><span class="rule-tag born">Born</span> a dead cell with exactly 3 live neighbours.</li>
+                    </ul>
+                </details>
+
+                <details class="card collapsible">
+                    <summary class="card-title">Keyboard shortcuts</summary>
+                    <dl class="shortcuts">
+                        <dt><kbd>Space</kbd></dt><dd>Play / pause</dd>
+                        <dt><kbd>N</kbd></dt><dd>Step one generation</dd>
+                        <dt><kbd>R</kbd></dt><dd>Reset to generation 0</dd>
+                        <dt><kbd>C</kbd></dt><dd>Clear the board</dd>
+                        <dt><kbd>G</kbd></dt><dd>Random board</dd>
+                        <dt><kbd>+</kbd> <kbd>-</kbd></dt><dd>Faster / slower</dd>
+                        <dt><kbd>Esc</kbd></dt><dd>Cancel pattern placement</dd>
+                    </dl>
+                </details>
+
+                <p class="credit">
+                    Developed by <a href="https://github.com/raiesbo">RAIESBO</a>, based on
+                    John Horton Conway's Game of Life.
+                </p>
+            </aside>
+        </main>
+
+        <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+        <script src="/static/game.js"></script>
     </body>
-    <script src="/static/game.js"></script>
 </html>

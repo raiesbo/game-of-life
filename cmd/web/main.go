@@ -4,13 +4,11 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/raiesbo/game-of-life/internal/game"
 	"github.com/raiesbo/servertools"
 )
 
 type application struct {
 	servertools.Tools
-	game *game.Game
 }
 
 func main() {

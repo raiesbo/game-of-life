@@ -22,11 +22,13 @@ Follow these steps to run the project on your computer:
 2. Run `go install` to set up the project.
 3. Start the game:
     - **Web app**: Run `go run cmd/web/*.go` and visit [http://localhost:4040/](http://localhost:4040/).
-    - **Desktop app**: ...
+    - **Desktop app**: Run `go run cmd/app/*.go`.
 
 ## Details
 
 The project is divided into two separate applications: a web application and a desktop application. Both share the same core game logic.
+
+![Architecture](./resources/app-architecture.png)
 
 ### Web Version
 

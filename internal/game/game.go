@@ -1,6 +1,7 @@
 package game
 
 import (
+	"math/rand/v2"
 	"time"
 )
 
@@ -32,14 +33,93 @@ func NewGame(numRows int, numColumns int) *Game {
 	}
 }
 
-// ToggleCell switches the state of a cell.
+// newBoard allocates an empty board with the given dimensions.
+func newBoard(numRows, numColumns int) [][]bool {
+	board := make([][]bool, numRows)
+	for row := range board {
+		board[row] = make([]bool, numColumns)
+	}
+	return board
+}
+
+// inBounds reports whether the given position exists on the board.
+func (g *Game) inBounds(i, j int) bool {
+	return i >= 0 && i < len(g.Board) && j >= 0 && j < len(g.Board[i])
+}
+
+// ToggleCell switches the state of a cell. Out of bounds positions are ignored.
 func (g *Game) ToggleCell(i, j int) {
-	g.Board[i][j] = !g.Board[i][j]
-	if g.Board[i][j] {
+	if !g.inBounds(i, j) {
+		return
+	}
+	g.SetCell(i, j, !g.Board[i][j])
+}
+
+// SetCell sets the state of a cell. Out of bounds positions are ignored.
+func (g *Game) SetCell(i, j int, alive bool) {
+	if !g.inBounds(i, j) || g.Board[i][j] == alive {
+		return
+	}
+	g.Board[i][j] = alive
+	if alive {
 		g.Population++
 	} else {
 		g.Population--
 	}
+}
+
+// Randomize fills a fresh board where each cell is alive with the given probability.
+func (g *Game) Randomize(density float64) {
+	board := newBoard(g.numRows, g.numColumns)
+	population := 0
+	for row := range board {
+		for column := range board[row] {
+			if rand.Float64() < density {
+				board[row][column] = true
+				population++
+			}
+		}
+	}
+
+	g.Board = board
+	g.OgBoard = board
+	g.Generations = 0
+	g.Population = population
+}
+
+// Resize changes the board dimensions, keeping the cells that still fit.
+func (g *Game) Resize(numRows, numColumns int) {
+	resize := func(src [][]bool) [][]bool {
+		dst := newBoard(numRows, numColumns)
+		for row := range min(numRows, len(src)) {
+			copy(dst[row], src[row])
+		}
+		return dst
+	}
+
+	g.Board = resize(g.Board)
+	if g.Generations == 0 {
+		// At generation 0 the original board is the current board.
+		g.OgBoard = g.Board
+	} else {
+		g.OgBoard = resize(g.OgBoard)
+	}
+	g.numRows = numRows
+	g.numColumns = numColumns
+	g.Population = countPopulation(g.Board)
+}
+
+// countPopulation returns the number of alive cells on a board.
+func countPopulation(board [][]bool) int {
+	population := 0
+	for _, row := range board {
+		for _, alive := range row {
+			if alive {
+				population++
+			}
+		}
+	}
+	return population
 }
 
 // checkIsAlive counts the number of alive neighbours and checks whether the selected cell should be alive, or not.
@@ -113,7 +193,7 @@ func (g *Game) Stop() {
 func (g *Game) Reset() {
 	g.Board = g.OgBoard
 	g.Generations = 0
-	g.Population = 0
+	g.Population = countPopulation(g.Board)
 }
 
 // Clear removes all the data and regenerates the board.
