@@ -509,8 +509,14 @@
   // Speed, in generations per second.
   const speedInterval = () => Math.round(1000 / Number(els.speed.value));
 
+  function renderSpeed() {
+    const { value, min, max } = els.speed;
+    els.speedValue.textContent = `${value} gen/s`;
+    els.speed.style.setProperty("--fill", `${((value - min) / (max - min)) * 100}%`);
+  }
+
   function onSpeedChange() {
-    els.speedValue.textContent = `${els.speed.value} gen/s`;
+    renderSpeed();
     send({ type: "speed", interval: speedInterval() });
     try {
       localStorage.setItem("gol-speed", els.speed.value);
@@ -521,7 +527,7 @@
     const saved = localStorage.getItem("gol-speed");
     if (saved) els.speed.value = saved;
   } catch {}
-  els.speedValue.textContent = `${els.speed.value} gen/s`;
+  renderSpeed();
   els.speed.addEventListener("input", onSpeedChange);
 
   function nudgeSpeed(delta) {

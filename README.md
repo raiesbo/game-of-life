@@ -21,7 +21,7 @@ Follow these steps to run the project on your computer:
 1. Ensure you have [Go](https://go.dev/) installed locally.
 2. Run `go install` to set up the project.
 3. Start the game:
-    - **Web app**: Run `go run cmd/web/*.go` and visit [http://localhost:4040/](http://localhost:4040/).
+    - **Web app**: Run `go run ./cmd/web` and visit [http://localhost:4040/](http://localhost:4040/).
     - **Desktop app**: Run `go run cmd/app/*.go`.
 
 ## Details
@@ -32,9 +32,17 @@ The project is divided into two separate applications: a web application and a d
 
 ### Web Version
 
-The web application is a web page that runs the fundamental JavaScript code required to interact with the Go web server. When the client connects, the connection is upgraded to a WebSocket. From that point on, all interactions between the user and the game logic on the server happen through message exchanges.
+The web application is a web page that runs the fundamental JavaScript code required to interact with the Go web server. When the client connects, the connection is upgraded to a WebSocket. From that point on, all interactions between the user and the game logic on the server happen through message exchanges. Every connection gets its own game.
 
 ![Gameplay Demo](./resources/web-gameplay.gif)
+
+Features:
+
+- Click or drag on the grid to draw cells, even while the simulation is running.
+- Stamp classic patterns such as the glider, the Gosper glider gun or the pulsar.
+- Play, pause, step, reset, clear or randomize the board, and adjust the speed from 1 to 30 generations per second.
+- Live generation and population counters with a population chart.
+- Light and dark themes, responsive layout, and keyboard shortcuts (`Space`, `N`, `R`, `C`, `G`, `+`/`-`, `Esc`).
 
 ### Desktop Version
 
